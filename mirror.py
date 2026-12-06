@@ -173,7 +173,10 @@ def main():
         "Source: <a href='https://www.smn.gob.ar/'>smn.gob.ar</a>.</p>"
     ).encode())
 
-    changed = copied > 0 or removed > 0 or failed > 0  # failure counts must persist too
+    # A good feed copy moves its "ok" time in status.json, so save the cache then
+    # too. Otherwise a run whose feed fails restores the last saved status and
+    # publishes an "ok" hours old, and the Worker turns stale (over 45 minutes).
+    changed = any(feed_ok.values()) or copied > 0 or removed > 0 or failed > 0  # failure counts must persist too
     print(json.dumps({"feeds": feed_ok, "listed": len(wanted), "copied": copied,
                       "failed": failed, "removed": removed, "backlog": status["backlog"],
                       "rate_limited": limited}))
